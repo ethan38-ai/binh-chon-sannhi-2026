@@ -1,0 +1,24 @@
+name: do-so-lieu
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "3-59/10 * * * *"
+permissions:
+  contents: write
+concurrency: do-so-lieu
+jobs:
+  do:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Do 30 bai du thi
+        run: python theo_doi.py --mot-lan
+      - name: Day so len
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add lich-su.jsonl
+          git diff --cached --quiet && { echo "Khong co so moi"; exit 0; }
+          git commit -m "do (may chu) $(TZ=Asia/Ho_Chi_Minh date '+%d/%m %H:%M')"
+          for i in 1 2 3; do git pull --no-rebase --no-edit && git push && break; sleep 5; done

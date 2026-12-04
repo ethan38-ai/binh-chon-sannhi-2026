@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Theo dõi bình chọn - Hội thi Điều dưỡng 2026</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#17202a;--mute:#66707c;--line:#e3e6ea;--accent:#0b6bcb;--up:#12813f;--gold:#b7791f;--warn:#b3261e;--warnbg:#fdecea;
+--cx:#0b6bcb;--bl:#d9480f;--cs:#12813f;--track:#e9edf2;--sel:#eef5fd}
+@media (prefers-color-scheme:dark){:root{--bg:#12161b;--card:#1b2129;--ink:#e8ecf0;--mute:#98a2ad;--line:#2c343e;--accent:#6cb2ff;--up:#56c987;--gold:#e5b454;--warn:#ff8a80;--warnbg:#3a1f1d;
+--cx:#6cb2ff;--bl:#ff9d6c;--cs:#56c987;--track:#262e38;--sel:#20303f}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 "Segoe UI",system-ui,sans-serif}
+.wrap{max-width:1240px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:20px;margin:0 0 4px}
+h2{font-size:15px;margin:0 0 10px}
+.sub{color:var(--mute)}
+.n{font-weight:400}
+.top{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;margin-bottom:16px}
+.meta{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.pill{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:5px 12px;white-space:nowrap}
+.pill b{font-variant-numeric:tabular-nums}
+button,select{font:inherit}
+button.go{background:var(--accent);color:#fff;border:0;border-radius:999px;padding:6px 14px;cursor:pointer}
+button.go:disabled{opacity:.6;cursor:default}
+select{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:5px 8px;max-width:100%}
+.seg{display:inline-flex;flex-wrap:wrap;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{background:var(--card);color:var(--ink);border:0;border-right:1px solid var(--line);padding:5px 10px;cursor:pointer}
+.seg button:last-child{border-right:0}
+.seg button.on{background:var(--accent);color:#fff}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:16px}
+.pod{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-bottom:16px}
+.pod .card{margin:0}
+.pod .rank{color:var(--gold);font-weight:600}
+.pod .name{font-size:16px;font-weight:600;margin:2px 0}
+.pod .score{font-size:28px;font-weight:700;font-variant-numeric:tabular-nums}
+.bar-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-bottom:10px}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+table.main{min-width:1080px}
+th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+th{color:var(--mute);font-weight:600;font-size:12px}
+th[data-k]{cursor:pointer;user-select:none}
+th.l,td.l{text-align:left}
+th.g,td.g{border-left:1px solid var(--line)}
+tbody tr.row{cursor:pointer}
+tbody tr.row:hover,tbody tr.sel{background:var(--sel)}
+td.name{white-space:normal;min-width:180px}
+td.name small{display:block;color:var(--mute)}
+td.score{font-weight:700}
+.mix{width:170px}
+.stack{display:flex;height:8px;border-radius:4px;background:var(--track);overflow:hidden}
+.stack i{display:block;height:100%}
+.mix small{color:var(--mute);font-size:11px}
+.up{color:var(--up)}
+.zero{color:var(--mute)}
+.down{color:var(--warn)}
+.badge{display:inline-block;background:var(--warnbg);color:var(--warn);border-radius:999px;padding:1px 8px;font-weight:600}
+a{color:var(--accent);text-decoration:none}
+svg text{fill:var(--mute);font-size:11px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:6px;font-size:12px}
+.legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:2px;background:var(--c);margin-right:5px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:10px 0 14px}
+.kpi{border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.kpi b{display:block;font-size:18px;font-variant-numeric:tabular-nums}
+.kpi span{color:var(--mute);font-size:12px}
+ul{margin:6px 0 0;padding-left:18px}
+li{margin:3px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div>
+      <h1>Bình chọn "Thí sinh được yêu thích nhất qua ảnh"</h1>
+      <div class="sub">Hội thi Điều dưỡng - Hộ sinh - Kỹ thuật viên tài năng, thanh lịch 2026 · Bệnh viện Sản Nhi Nghệ An</div>
+    </div>
+    <div class="meta">
+      <span class="pill">Còn lại: <b id="cd">…</b></span>
+      <span class="pill">Lần đo gần nhất: <b id="last">…</b></span>
+      <button class="go" id="now">Đo ngay</button>
+    </div>
+  </div>
+
+  <div class="pod" id="pod"></div>
+
+  <div class="card">
+    <div class="bar-row">
+      <h2 style="margin:0">Bảng xếp hạng và mức tăng <span class="sub n">· bấm tiêu đề cột để sắp xếp, bấm một dòng để xem chi tiết thí sinh</span></h2>
+      <div><span class="sub">Mức tăng tính trong: </span><span class="seg" id="win"></span></div>
+    </div>
+    <div class="sub" id="winNote" style="margin-bottom:8px"></div>
+    <div class="tw"><table class="main">
+      <thead><tr>
+        <th data-k="hang">Hạng</th><th data-k="sbd">SBD</th><th class="l" data-k="ten">Thí sinh</th>
+        <th data-k="r">Cảm xúc</th><th data-k="c">Bình luận</th><th data-k="s">Chia sẻ</th>
+        <th data-k="diem">Điểm</th><th class="l mix" data-k="pS">Cơ cấu điểm</th>
+        <th class="g" data-k="dR">+ Cảm xúc</th><th data-k="dC">+ Bình luận</th><th data-k="dS">+ Chia sẻ</th><th data-k="dD">+ Điểm</th>
+        <th class="g" data-k="gap">Cách hạng 1</th><th data-k="cb">Cảnh báo</th><th class="l">Bài</th>
+      </tr></thead>
+      <tbody id="tb"></tbody>
+    </table></div>
+    <div class="legend"><span style="--c:var(--cx)">Điểm từ cảm xúc</span><span style="--c:var(--bl)">Điểm từ bình luận</span><span style="--c:var(--cs)">Điểm từ chia sẻ</span></div>
+    <div class="sub" id="err" style="margin-top:8px"></div>
+  </div>
+
+  <div class="card" id="detail">
+    <div class="bar-row">
+      <h2 style="margin:0">Chi tiết từng thí sinh</h2>
+      <select id="pick"></select>
+    </div>
+    <div class="kpis" id="kpis"></div>
+    <div class="sub" style="margin-bottom:4px">Tốc độ tăng của từng chỉ số, quy về số lượt mỗi 10 phút</div>
+    <div id="chartOne"></div>
+    <div class="legend" id="legendOne"></div>
+    <div class="sub" style="margin:14px 0 4px">Điểm tích lũy theo thời gian</div>
+    <div id="chartScore"></div>
+  </div>
+
+  <div class="card">
+    <h2>Các lần tăng hoặc giảm bất thường <span class="sub n" id="alertCount"></span></h2>
+    <div class="sub" style="margin-bottom:8px">Đây là dấu hiệu cần mở bài ra xem lại, không phải bằng chứng mua tương tác. Một lượt kêu gọi trong nhóm lớn cũng tạo ra mức tăng như vậy.</div>
+    <div class="tw"><table>
+      <thead><tr><th class="l">Khoảng đo</th><th>SBD</th><th class="l">Thí sinh</th><th class="l">Chỉ số</th><th>Thay đổi</th><th>Quy ra mỗi 10 phút</th><th>Mức thường của thí sinh</th><th>Trung vị 30 người cùng lúc</th><th class="l">Cùng lúc đó</th></tr></thead>
+      <tbody id="al"></tbody>
+    </table></div>
+  </div>
+
+  <div class="card">
+    <h2>Điểm của 5 thí sinh dẫn đầu theo thời gian</h2>
+    <div id="chart"></div>
+    <div class="legend" id="legend"></div>
+  </div>
+
+  <div class="card">
+    <h2>Cách tính và giới hạn của số liệu</h2>
+    <ul>
+      <li>Điểm = cảm xúc × 1 + bình luận × 2 + chia sẻ × 3, theo thể lệ Ban Tổ chức đăng ngày 02/12/2026. Bình chọn từ 04/12/2026 đến 12h00 ngày 10/12/2026.</li>
+      <li>Số lấy từ con số công khai Facebook hiển thị trên bài đăng gốc của từng thí sinh, công cụ đo lại theo chu kỳ <b id="cyc"></b> phút. Mức tăng chỉ tính được từ lúc bắt đầu đo (08:41 ngày 04/12/2026).</li>
+      <li>Cơ cấu điểm cho biết thí sinh lấy điểm chủ yếu từ đâu: phần chia sẻ lớn nghĩa là đang kêu gọi chia sẻ bài, phần bình luận lớn nghĩa là đang kêu gọi bình luận.</li>
+      <li>Ngưỡng cảnh báo là giả định do công cụ tự đặt, không phải chuẩn của Facebook hay Ban Tổ chức. Một lần đo bị đánh dấu khi mức tăng trong khoảng đo đạt tối thiểu 30 cảm xúc, 15 bình luận hoặc 10 chia sẻ, đồng thời tốc độ gấp 3 lần mức thường của chính thí sinh đó (cần ít nhất 6 lần đo trước) hoặc vượt xa cả 30 người cùng thời điểm (trung vị cộng 5 lần độ lệch tuyệt đối trung vị).</li>
+      <li>Chỉ số giảm từ 5 lượt trở lên cũng bị đánh dấu, vì Facebook gỡ tài khoản ảo hoặc người dùng thu hồi lượt chia sẻ đều làm số giảm.</li>
+      <li>Công cụ không đọc được ai là người tương tác hay nội dung bình luận, nên không tự xác định được tài khoản ảo hoặc bình luận trùng lặp. Muốn kết luận phải mở bài và xem danh sách người tương tác.</li>
+      <li>Đây là điểm thô. Ban Tổ chức sẽ loại bình luận spam, tài khoản ảo và lượt chia sẻ không công khai. Số bình luận có thể gồm cả câu trả lời dưới bình luận. Chưa tính tương tác trên từng tấm ảnh lẻ trong bài.</li>
+    </ul>
+  </div>
+</div>
+<script>
+const COLORS=["#0b6bcb","#d9480f","#12813f","#8a3ffc","#b7791f"];
+const MET=[{k:0,ten:"Cảm xúc",c:"var(--cx)",san:30},{k:1,ten:"Bình luận",c:"var(--bl)",san:15},{k:2,ten:"Chia sẻ",c:"var(--cs)",san:10}];
+const WINS=[["prev","Lần đo trước"],[60,"1 giờ"],[180,"3 giờ"],[720,"12 giờ"],[1440,"24 giờ"],["all","Từ đầu"]];
+let DATA=null, sortK="diem", sortDir=-1, WIN=60, PICK=null, ALERTS=[];
+const $=id=>document.getElementById(id);
+const el=(t,c,txt)=>{const e=document.createElement(t);if(c)e.className=c;if(txt!=null)e.textContent=txt;return e};
+const score=v=>v[0]+2*v[1]+3*v[2];
+const fmt=n=>n==null?"–":n.toLocaleString("vi-VN");
+const f1=n=>n==null?"–":n.toLocaleString("vi-VN",{maximumFractionDigits:1});
+const T=s=>new Date(s.t).getTime();
+const hm=t=>new Date(t).toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"});
+const dhm=t=>new Date(t).toLocaleString("vi-VN",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"});
+const median=a=>{if(!a.length)return 0;const b=[...a].sort((x,y)=>x-y),m=b.length>>1;return b.length%2?b[m]:(b[m-1]+b[m])/2};
+const info=id=>DATA.thi_sinh[id]||{sbd:0,ten:id,khoa:""};
+
+function refSnap(){
+  const H=DATA.lich_su,n=H.length; if(n<2)return null;
+  if(WIN==="prev")return H[n-2];
+  if(WIN==="all")return H[0];
+  const lim=T(H[n-1])-WIN*6e4; let ref=null;
+  for(const s of H){ if(T(s)<=lim) ref=s; else break; }
+  return ref||H[0];
+}
+function findAlerts(){
+  const H=DATA.lich_su, out=[], own={};
+  for(let i=1;i<H.length;i++){
+    const a=H[i-1],b=H[i],dt=(T(b)-T(a))/6e4; if(dt<0.2)continue;
+    const ids=Object.keys(b.d).filter(id=>a.d[id]);
+    MET.forEach(m=>{
+      const rates=ids.map(id=>(b.d[id][m.k]-a.d[id][m.k])/dt*10);
+      const med=median(rates), mad=Math.max(1,median(rates.map(x=>Math.abs(x-med))));
+      ids.forEach((id,j)=>{
+        const inc=b.d[id][m.k]-a.d[id][m.k], rate=rates[j];
+        const hist=(own[id+m.k]=own[id+m.k]||[]);
+        const ownMed=hist.length>=6?median(hist):null;
+        let why=null;
+        if(inc<=-5) why="giảm";
+        else if(inc>=m.san && ((ownMed!=null&&rate>=3*Math.max(ownMed,1))||rate>=med+5*mad)) why="tăng";
+        if(why) out.push({id,m,inc,dt,rate,ownMed,med,why,from:a.t,to:b.t,
+          other:MET.filter(x=>x.k!==m.k).map(x=>x.ten.toLowerCase()+" "+((b.d[id][x.k]-a.d[id][x.k])>=0?"+":"")+(b.d[id][x.k]-a.d[id][x.k])).join(", ")});
+        hist.push(rate);
+      });
+    });
+  }
+  return out.reverse();
+}
+function rows(){
+  const H=DATA.lich_su; if(!H.length) return [];
+  const cur=H[H.length-1], ref=refSnap();
+  const cb={}; ALERTS.forEach(a=>cb[a.id]=(cb[a.id]||0)+1);
+  const out=Object.entries(cur.d).map(([id,v])=>{
+    const i=info(id), d=score(v), p=ref&&ref.d[id];
+    return {id,sbd:i.sbd,ten:i.ten,khoa:i.khoa,r:v[0],c:v[1],s:v[2],diem:d,
+      pR:d?v[0]/d:0,pC:d?2*v[1]/d:0,pS:d?3*v[2]/d:0,
+      dR:p?v[0]-p[0]:null,dC:p?v[1]-p[1]:null,dS:p?v[2]-p[2]:null,dD:p?d-score(p):null,cb:cb[id]||0};
+  });
+  out.sort((a,b)=>b.diem-a.diem);
+  out.forEach((r,i)=>{r.hang=i+1;r.gap=out[0].diem-r.diem});
+  return out;
+}
+function delta(n,cls){const td=el("td",cls||"");if(n==null){td.textContent="–";td.classList.add("zero")}else if(n>0){td.textContent="+"+fmt(n);td.classList.add("up")}else if(n<0){td.textContent=fmt(n);td.classList.add("down")}else{td.textContent="0";td.classList.add("zero")}return td}
+function stack(r,scale){const s=el("div","stack");[[r.r,"var(--cx)"],[2*r.c,"var(--bl)"],[3*r.s,"var(--cs)"]].forEach(([v,c])=>{const i=el("i");i.style.width=(100*v/scale).toFixed(2)+"%";i.style.background=c;s.append(i)});return s}
+const pct=x=>Math.round(100*x)+"%";
+
+function render(){
+  const H=DATA.lich_su; if(!H.length){$("last").textContent="chưa có";return}
+  ALERTS=findAlerts();
+  const R=rows(), cur=H[H.length-1], ref=refSnap();
+  if(!PICK||!cur.d[PICK])PICK=R[0].id;
+  $("last").textContent=hm(cur.t)+" · "+new Date(cur.t).toLocaleDateString("vi-VN");
+  $("cyc").textContent=DATA.chu_ky_phut;
+  $("winNote").textContent=ref?"Các cột có dấu + so số hiện tại với lần đo lúc "+dhm(ref.t)+" (cách "+f1((T(cur)-T(ref))/6e4)+" phút).":"Cần từ hai lần đo trở lên để tính mức tăng.";
+  $("err").textContent=DATA.loi.length?"Lượt đo gần nhất không đọc được "+DATA.loi.length+" bài, bảng giữ số của lượt trước cho các bài đó.":"";
+  $("err").className=DATA.loi.length?"down":"sub";
+  const w=$("win");w.replaceChildren();
+  WINS.forEach(([k,t])=>{const b=el("button",k===WIN?"on":"",t);b.onclick=()=>{WIN=k;if(String(sortK).startsWith("d")&&sortK!=="diem")sortDir=-1;render()};w.append(b)});
+  const pod=$("pod");pod.replaceChildren();
+  R.slice(0,3).forEach(r=>{const c=el("div","card");
+    c.append(el("div","rank","Hạng "+r.hang+" · SBD "+r.sbd),el("div","name",r.ten),el("div","sub",r.khoa),el("div","score",fmt(r.diem)+" điểm"),
+      el("div","sub",fmt(r.r)+" cảm xúc · "+fmt(r.c)+" bình luận · "+fmt(r.s)+" chia sẻ"+(r.hang>1?" · kém hạng 1 "+fmt(r.gap)+" điểm":"")));
+    pod.append(c)});
+  const max=R[0].diem||1, S=[...R].sort((a,b)=>{const x=a[sortK],y=b[sortK];
+    if(typeof x==="string")return sortDir*x.localeCompare(y,"vi");return sortDir*((x??-1e9)-(y??-1e9))});
+  const tb=$("tb");tb.replaceChildren();
+  S.forEach(r=>{const tr=el("tr","row"+(r.id===PICK?" sel":""));
+    const nm=el("td","l name",r.ten);nm.append(el("small",null,r.khoa));
+    const mix=el("td","l mix");mix.append(stack(r,max),el("small",null,"CX "+pct(r.pR)+" · BL "+pct(r.pC)+" · CS "+pct(r.pS)));
+    const lk=el("td","l");const a=el("a",null,"Mở bài");a.href=DATA.link+r.id;a.target="_blank";a.rel="noopener";a.onclick=e=>e.stopPropagation();lk.append(a);
+    const cb=el("td");if(r.cb)cb.append(el("span","badge",r.cb));else{cb.textContent="–";cb.className="zero"}
+    tr.append(el("td",null,r.hang),el("td",null,r.sbd),nm,el("td",null,fmt(r.r)),el("td",null,fmt(r.c)),el("td",null,fmt(r.s)),
+      el("td","score",fmt(r.diem)),mix,delta(r.dR,"g"),delta(r.dC),delta(r.dS),delta(r.dD,"score"),
+      el("td","g"+(r.gap?"":" zero"),r.gap?"−"+fmt(r.gap):"dẫn đầu"),cb,lk);
+    tr.onclick=()=>{PICK=r.id;render();$("detail").scrollIntoView({behavior:"smooth",block:"start"})};
+    tb.append(tr)});
+  renderDetail(R);renderAlerts();
+  lineChart($("chart"),R.slice(0,5).map((r,i)=>({name:"SBD "+r.sbd+" · "+r.ten,color:COLORS[i],pts:H.filter(s=>s.d[r.id]).map(s=>[T(s),score(s.d[r.id])])})),$("legend"));
+}
+function renderDetail(R){
+  const H=DATA.lich_su, sel=$("pick");
+  if(sel.options.length!==R.length){sel.replaceChildren();[...R].sort((a,b)=>a.sbd-b.sbd).forEach(r=>{const o=el("option",null,"SBD "+r.sbd+" · "+r.ten+" · "+r.khoa);o.value=r.id;sel.append(o)});
+    sel.onchange=()=>{PICK=sel.value;render()}}
+  sel.value=PICK;
+  const r=R.find(x=>x.id===PICK), k=$("kpis");k.replaceChildren();
+  const mR=median(R.map(x=>x.r?x.c/x.r:0)), mS=median(R.map(x=>x.r?x.s/x.r:0));
+  const kpi=(v,t)=>{const d=el("div","kpi");d.append(el("b",null,v),el("span",null,t));k.append(d)};
+  kpi("Hạng "+r.hang+" · "+fmt(r.diem)+" điểm",r.gap?"kém hạng 1 "+fmt(r.gap)+" điểm":"đang dẫn đầu");
+  kpi("CX "+pct(r.pR)+" · BL "+pct(r.pC)+" · CS "+pct(r.pS),"cơ cấu điểm theo nguồn");
+  kpi(f1(r.r?r.c/r.r:0),"bình luận trên mỗi cảm xúc (trung vị 30 người: "+f1(mR)+")");
+  kpi(f1(r.r?r.s/r.r:0),"chia sẻ trên mỗi cảm xúc (trung vị 30 người: "+f1(mS)+")");
+  kpi(r.dD==null?"–":(r.dD>=0?"+":"")+fmt(r.dD)+" điểm","mức tăng trong khung đang chọn");
+  kpi(String(r.cb),"lần bị đánh dấu bất thường");
+  const P=H.filter(s=>s.d[PICK]);
+  const ser=MET.map(m=>({name:m.ten+" mỗi 10 phút",color:m.c,pts:[]}));
+  for(let i=1;i<P.length;i++){const dt=(T(P[i])-T(P[i-1]))/6e4;if(dt<3)continue;
+    MET.forEach((m,j)=>ser[j].pts.push([T(P[i]),(P[i].d[PICK][m.k]-P[i-1].d[PICK][m.k])/dt*10]))}
+  lineChart($("chartOne"),ser,$("legendOne"),true);
+  lineChart($("chartScore"),[{name:"Điểm",color:"var(--accent)",pts:P.map(s=>[T(s),score(s.d[PICK])])}],null);
+}
+function renderAlerts(){
+  const al=$("al");al.replaceChildren();
+  $("alertCount").textContent="· "+ALERTS.length+" lần"+(ALERTS.length>60?", hiện 60 lần gần nhất":"");
+  if(!ALERTS.length){const tr=el("tr"),td=el("td","l zero","Chưa có lần đo nào vượt ngưỡng.");td.colSpan=9;tr.append(td);al.append(tr);return}
+  ALERTS.slice(0,60).forEach(a=>{const i=info(a.id),tr=el("tr","row");
+    tr.append(el("td","l",dhm(a.from)+" → "+hm(a.to)),el("td",null,i.sbd),el("td","l",i.ten),el("td","l",a.m.ten),
+      el("td",a.why==="giảm"?"down":"up",(a.inc>0?"+":"")+fmt(a.inc)+" trong "+f1(a.dt)+" phút"),
+      el("td",null,f1(a.rate)),el("td",null,a.ownMed==null?"chưa đủ dữ liệu":f1(a.ownMed)),el("td",null,f1(a.med)),el("td","l sub",a.other));
+    tr.onclick=()=>{PICK=a.id;render();$("detail").scrollIntoView({behavior:"smooth",block:"start"})};
+    al.append(tr)});
+}
+function lineChart(box,series,lg,zero){
+  if(lg)lg.replaceChildren();
+  const all=series.flatMap(s=>s.pts);
+  if(all.length<2||series.every(s=>s.pts.length<2)){box.textContent="Biểu đồ hiện sau khi có thêm vài lần đo.";box.className="sub";return}
+  box.className="";
+  const W=1180,Ht=230,L=46,Rr=12,Tp=10,B=24;
+  const t0=Math.min(...all.map(p=>p[0])),t1=Math.max(...all.map(p=>p[0]));
+  let lo=zero?Math.min(0,...all.map(p=>p[1])):Math.min(...all.map(p=>p[1])),hi=Math.max(...all.map(p=>p[1]));
+  if(hi===lo)hi=lo+1;
+  const X=t=>L+(W-L-Rr)*(t-t0)/Math.max(1,t1-t0), Y=v=>Tp+(Ht-Tp-B)*(1-(v-lo)/(hi-lo));
+  const ns="http://www.w3.org/2000/svg", svg=document.createElementNS(ns,"svg");
+  svg.setAttribute("viewBox",`0 0 ${W} ${Ht}`);svg.style.width="100%";
+  const add=(n,at,txt)=>{const e=document.createElementNS(ns,n);for(const k in at)e.setAttribute(k,at[k]);if(txt!=null)e.textContent=txt;svg.append(e);return e};
+  for(let i=0;i<=4;i++){const v=lo+(hi-lo)*i/4,y=Y(v);
+    add("line",{x1:L,x2:W-Rr,y1:y,y2:y,stroke:"var(--line)"});add("text",{x:L-6,y:y+4,"text-anchor":"end"},Math.round(v).toLocaleString("vi-VN"))}
+  for(let i=0;i<=5;i++){const t=t0+(t1-t0)*i/5;add("text",{x:X(t),y:Ht-6,"text-anchor":i===0?"start":i===5?"end":"middle"},dhm(t))}
+  series.forEach(s=>{if(s.pts.length<2)return;
+    add("polyline",{points:s.pts.map(p=>X(p[0]).toFixed(1)+","+Y(p[1]).toFixed(1)).join(" "),fill:"none","stroke-width":2,"stroke-linejoin":"round"}).style.stroke=s.color;
+    if(lg){const e=el("span",null,s.name);e.style.setProperty("--c",s.color);lg.append(e)}});
+  box.replaceChildren(svg);
+}
+function countdown(){
+  if(!DATA)return;const ms=new Date(DATA.han).getTime()-Date.now();
+  if(ms<=0){$("cd").textContent="đã đóng bình chọn";return}
+  const d=Math.floor(ms/864e5),h=Math.floor(ms/36e5)%24,m=Math.floor(ms/6e4)%60,s=Math.floor(ms/1e3)%60;
+  $("cd").textContent=`${d} ngày ${h} giờ ${String(m).padStart(2,"0")} phút ${String(s).padStart(2,"0")} giây`;
+}
+let STATIC=false;
+async function getData(){
+  if(!STATIC){try{const r=await fetch("data.json?"+Date.now());if(r.ok)return await r.json()}catch(e){}}
+  STATIC=true;$("now").style.display="none";
+  const [a,b]=await Promise.all([fetch("lich-su.jsonl?"+Date.now()),fetch("thi-sinh.json")]);
+  const H=(await a.text()).split("
+").filter(x=>x.trim()).map(x=>{try{return JSON.parse(x)}catch(e){return null}}).filter(Boolean);
+  H.sort((x,y)=>T(x)-T(y));
+  return {thi_sinh:await b.json(),lich_su:H,han:"2026-12-10T12:00:00+07:00",chu_ky_phut:10,loi:[],link:"https://www.facebook.com/BvsannhiNA/posts/"};
+}
+async function load(){
+  try{const d=await getData();
+    const changed=!DATA||d.lich_su.length!==DATA.lich_su.length;DATA=d;if(changed)render()}
+  catch(e){$("last").textContent="chưa tải được số liệu"}
+}
+document.querySelectorAll("th[data-k]").forEach(th=>th.onclick=()=>{const k=th.dataset.k;
+  if(k===sortK)sortDir=-sortDir;else{sortK=k;sortDir=(k==="ten"||k==="sbd"||k==="hang"||k==="gap")?1:-1}render()});
+$("now").onclick=async()=>{const b=$("now");b.disabled=true;b.textContent="Đang đo…";
+  const n=DATA?DATA.lich_su.length:0;await fetch("do-ngay");
+  for(let i=0;i<30;i++){await new Promise(r=>setTimeout(r,3000));await load();if(DATA&&DATA.lich_su.length>n)break}
+  b.disabled=false;b.textContent="Đo ngay"};
+load();setInterval(load,45000);setInterval(countdown,1000);
+</script>
+</body>
+</html>
