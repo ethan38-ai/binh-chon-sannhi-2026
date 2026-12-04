@@ -307,8 +307,7 @@ async function getData(){
   if(!STATIC){try{const r=await fetch("data.json?"+Date.now());if(r.ok)return await r.json()}catch(e){}}
   STATIC=true;$("now").style.display="none";
   const [a,b]=await Promise.all([fetch("lich-su.jsonl?"+Date.now()),fetch("thi-sinh.json")]);
-  const H=(await a.text()).split(/?
-/).filter(x=>x.trim()).map(x=>{try{return JSON.parse(x)}catch(e){return null}}).filter(Boolean);
+  const H=(await a.text()).split(String.fromCharCode(10)).filter(x=>x.trim()).map(x=>{try{return JSON.parse(x)}catch(e){return null}}).filter(Boolean);
   H.sort((x,y)=>T(x)-T(y));
   return {thi_sinh:await b.json(),lich_su:H,han:"2026-12-10T12:00:00+07:00",chu_ky_phut:10,loi:[],link:"https://www.facebook.com/BvsannhiNA/posts/"};
 }
