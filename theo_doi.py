@@ -223,7 +223,15 @@ def main():
     def loop():
         while True:
             try:
-                collect()
+                moi = False
+                if a.day:  # máy chủ GitHub vừa đo thì máy tính không đo trùng
+                    git("pull", "--no-rebase", "--no-edit")
+                    h = load_history()
+                    if h:
+                        tuoi = datetime.now(VN) - datetime.fromisoformat(h[-1]["t"])
+                        moi = tuoi < timedelta(minutes=8)
+                if not moi:
+                    collect()
             except Exception as e:
                 print("Lỗi khi đo:", e, flush=True)
             time.sleep(a.phut * 60)

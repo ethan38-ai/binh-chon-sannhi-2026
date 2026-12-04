@@ -1,26 +1,39 @@
 name: do-so-lieu
+# Một lượt chạy đo liên tục khoảng 5,5 giờ (6 phút một lần) rồi tự gọi lượt kế tiếp.
+# Lịch 30 phút chỉ để dựng lại nếu chuỗi bị đứt.
 on:
   workflow_dispatch:
   schedule:
-    - cron: "3-59/10 * * * *"
+    - cron: "7,37 * * * *"
 permissions:
   contents: write
-concurrency: do-so-lieu
+  actions: write
+concurrency:
+  group: do-so-lieu
+  cancel-in-progress: false
 jobs:
   do:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 350
     steps:
       - uses: actions/checkout@v4
-      - name: Do 30 bai du thi
-        run: python theo_doi.py --mot-lan
-      - name: Day so len
+      - name: Do lien tuc
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add lich-su.jsonl
-          git checkout -- . 
-          git diff --cached --quiet && { echo "Khong co so moi"; exit 0; }
-          git commit -m "do (may chu) $(TZ=Asia/Ho_Chi_Minh date '+%d/%m %H:%M')"
-          for i in 1 2 3 4; do git pull --no-rebase --no-edit && git push && exit 0; sleep 5; done
-          exit 1
+          het_han=$(date -u -d '2026-12-10T05:30:00Z' +%s)
+          ket_thuc=$((SECONDS+19800))
+          while [ $SECONDS -lt $ket_thuc ] && [ $(date -u +%s) -lt $het_han ]; do
+            git pull -q --no-rebase --no-edit || true
+            python theo_doi.py --mot-lan || true
+            git add lich-su.jsonl
+            git checkout -- .
+            if ! git diff --cached --quiet; then
+              git commit -q -m "do (may chu) $(TZ=Asia/Ho_Chi_Minh date '+%d/%m %H:%M')"
+              for i in 1 2 3 4; do git pull -q --no-rebase --no-edit && git push -q && break; sleep 5; done
+            fi
+            sleep 330
+          done
+          if [ $(date -u +%s) -lt $het_han ]; then gh workflow run do.yml --repo "$GITHUB_REPOSITORY"; fi

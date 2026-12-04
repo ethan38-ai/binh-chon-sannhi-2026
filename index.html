@@ -77,7 +77,7 @@ li{margin:3px 0}
     </div>
     <div class="meta">
       <span class="pill">Còn lại: <b id="cd">…</b></span>
-      <span class="pill">Lần đo gần nhất: <b id="last">…</b></span>
+      <span class="pill">Lần đo gần nhất: <b id="last">…</b> <span id="age"></span></span>
       <button class="go" id="now">Đo ngay</button>
     </div>
   </div>
@@ -297,7 +297,11 @@ function lineChart(box,series,lg,zero){
   box.replaceChildren(svg);
 }
 function countdown(){
-  if(!DATA)return;const ms=new Date(DATA.han).getTime()-Date.now();
+  if(!DATA)return;
+  if(DATA.lich_su.length){const a=Math.max(0,Math.floor((Date.now()-T(DATA.lich_su[DATA.lich_su.length-1]))/6e4));
+    $("age").textContent=a<1?"vừa xong":a<60?a+" phút trước":Math.floor(a/60)+" giờ "+a%60+" phút trước";
+    $("age").parentElement.style.color=a>20?"var(--warn)":""}
+  const ms=new Date(DATA.han).getTime()-Date.now();
   if(ms<=0){$("cd").textContent="đã đóng bình chọn";return}
   const d=Math.floor(ms/864e5),h=Math.floor(ms/36e5)%24,m=Math.floor(ms/6e4)%60,s=Math.floor(ms/1e3)%60;
   $("cd").textContent=`${d} ngày ${h} giờ ${String(m).padStart(2,"0")} phút ${String(s).padStart(2,"0")} giây`;
@@ -305,11 +309,11 @@ function countdown(){
 let STATIC=false;
 async function getData(){
   if(!STATIC){try{const r=await fetch("data.json?"+Date.now());if(r.ok)return await r.json()}catch(e){}}
-  STATIC=true;$("now").style.display="none";
+  if(!STATIC){STATIC=true;$("now").textContent="Cập nhật";}
   const [a,b]=await Promise.all([fetch("lich-su.jsonl?"+Date.now()),fetch("thi-sinh.json")]);
   const H=(await a.text()).split(String.fromCharCode(10)).filter(x=>x.trim()).map(x=>{try{return JSON.parse(x)}catch(e){return null}}).filter(Boolean);
   H.sort((x,y)=>T(x)-T(y));
-  return {thi_sinh:await b.json(),lich_su:H,han:"2026-12-10T12:00:00+07:00",chu_ky_phut:10,loi:[],link:"https://www.facebook.com/BvsannhiNA/posts/"};
+  return {thi_sinh:await b.json(),lich_su:H,han:"2026-12-10T12:00:00+07:00",chu_ky_phut:6,loi:[],link:"https://www.facebook.com/BvsannhiNA/posts/"};
 }
 async function load(){
   try{const d=await getData();
@@ -318,7 +322,11 @@ async function load(){
 }
 document.querySelectorAll("th[data-k]").forEach(th=>th.onclick=()=>{const k=th.dataset.k;
   if(k===sortK)sortDir=-sortDir;else{sortK=k;sortDir=(k==="ten"||k==="sbd"||k==="hang"||k==="gap")?1:-1}render()});
-$("now").onclick=async()=>{const b=$("now");b.disabled=true;b.textContent="Đang đo…";
+$("now").onclick=async()=>{const b=$("now");
+  if(STATIC){b.disabled=true;b.textContent="Đang tải…";const n=DATA?DATA.lich_su.length:0;await load();
+    b.textContent=DATA&&DATA.lich_su.length>n?"Đã có số mới":"Chưa có lần đo mới";
+    setTimeout(()=>{b.disabled=false;b.textContent="Cập nhật"},2500);return}
+  b.disabled=true;b.textContent="Đang đo…";
   const n=DATA?DATA.lich_su.length:0;await fetch("do-ngay");
   for(let i=0;i<30;i++){await new Promise(r=>setTimeout(r,3000));await load();if(DATA&&DATA.lich_su.length>n)break}
   b.disabled=false;b.textContent="Đo ngay"};
